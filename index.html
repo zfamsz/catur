@@ -7,7 +7,7 @@
 <title>Catur — Chess</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body { background: linear-gradient(160deg, #1a1d24 0%, #12141a 60%, #0e2a1d 100%); color: #e8e8e8; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 12px 10px 28px; }
+  body { background: linear-gradient(160deg, #1e2026 0%, #14161c 100%); color: #e8e8e8; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 12px 10px 28px; }
   .wrap { width: 100%; max-width: 560px; }
   header { text-align: center; margin-bottom: 10px; }
   h1 { font-size: 32px; letter-spacing: 2px; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
@@ -20,22 +20,22 @@
   #status .check { color: #ff6b6b; }
   .captured { min-height: 26px; font-size: 20px; line-height: 1.2; letter-spacing: 1px; padding: 0 2px; display: flex; justify-content: space-between; align-items: center; }
   .captured .score { font-size: 13px; color: #9aa0ad; }
-  .captured .caps-w { color: #fff; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
-  .captured .caps-b { color: #222; text-shadow: 0 0 2px #888; }
+  .captured .caps-w { color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+  .captured .caps-b { color: #111; text-shadow: -1px -1px 0 #ddd, 1px -1px 0 #ddd, -1px 1px 0 #ddd, 1px 1px 0 #ddd; }
   #board { display: grid; grid-template-columns: repeat(8, 1fr); width: min(94vw, 520px); aspect-ratio: 1; margin: 4px auto; border: 4px solid #2c2f38; border-radius: 10px; overflow: hidden; user-select: none; touch-action: manipulation; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
   .sq { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: calc(min(94vw, 520px) / 8 * 0.72); line-height: 1; }
-  .sq.light { background: #eeeed2; }
-  .sq.dark { background: #769656; }
-  .sq .pc-w { color: #fff; text-shadow: 0 0 3px #000, 0 2px 3px rgba(0,0,0,.7); }
-  .sq .pc-b { color: #1c1c1c; text-shadow: 0 0 2px rgba(255,255,255,.45); }
+  .sq.light { background: #ffffff; }
+  .sq.dark { background: #000000; }
+  .sq .pc-w { color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 3px rgba(0,0,0,.6); }
+  .sq .pc-b { color: #111; text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 0 0 3px rgba(255,255,255,.7); }
   .sq.sel { outline: 3px solid #2f6f4f; outline-offset: -3px; }
   .sq.last { background: #cdd26a !important; }
   .sq.check-king { background: #e06666 !important; }
   .sq .dot { position: absolute; width: 28%; height: 28%; border-radius: 50%; background: rgba(47,111,79,.75); pointer-events: none; }
   .sq .ring { position: absolute; inset: 4%; border: 4px solid rgba(47,111,79,.8); border-radius: 50%; pointer-events: none; }
   .sq .coord { position: absolute; font-size: 10px; font-weight: 700; pointer-events: none; opacity: .75; }
-  .sq.light .coord { color: #769656; }
-  .sq.dark .coord { color: #eeeed2; }
+  .sq.light .coord { color: #000; }
+  .sq.dark .coord { color: #fff; }
   .coord.f { left: 2px; bottom: 1px; }
   .coord.r { right: 2px; top: 1px; }
   #moves { margin-top: 10px; background: #1b1e26; border: 1px solid #2c303c; border-radius: 8px; padding: 8px 10px; max-height: 130px; overflow-y: auto; font-size: 14px; line-height: 1.7; min-height: 40px; }
@@ -47,7 +47,7 @@
   #promoDlg .box { background: #23262f; border: 1px solid #3a3e4a; border-radius: 12px; padding: 18px; text-align: center; }
   #promoDlg .box p { margin-bottom: 12px; font-weight: 600; }
   #promoDlg .row { display: flex; gap: 10px; justify-content: center; }
-  #promoDlg button { font-size: 44px; width: 64px; height: 64px; border-radius: 10px; border: 1px solid #3a3e4a; background: #eeeed2; cursor: pointer; }
+  #promoDlg button { font-size: 44px; width: 64px; height: 64px; border-radius: 10px; border: 1px solid #3a3e4a; background: #fff; cursor: pointer; }
   #promoDlg button .pc-b { color: #1c1c1c; }
 </style>
 </head>
@@ -756,7 +756,7 @@ function showPromo(promos) {
     const sp = document.createElement('span');
     sp.className = color === 'w' ? 'pc-w' : 'pc-b';
     sp.textContent = color === 'w' ? GLYPH[pr] : GLYPH[pr.toLowerCase()];
-    sp.style.textShadow = color === 'w' ? '0 0 3px #000' : 'none';
+    sp.style.textShadow = color === 'w' ? '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000' : 'none';
     b.appendChild(sp);
     b.addEventListener('click', function() {
       dlg.style.display = 'none';

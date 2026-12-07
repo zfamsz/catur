@@ -7,7 +7,8 @@
 <title>Catur — Chess</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body { background: linear-gradient(160deg, #1e2026 0%, #14161c 100%); color: #e8e8e8; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 12px 10px 28px; }
+  html, body { overscroll-behavior: none; }
+  body { background: linear-gradient(160deg, #1e2026 0%, #14161c 100%); color: #e8e8e8; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 12px 10px 28px; }
   .wrap { width: 100%; max-width: 560px; }
   header { text-align: center; margin-bottom: 10px; }
   h1 { font-size: 32px; letter-spacing: 2px; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
@@ -22,7 +23,7 @@
   .captured .score { font-size: 13px; color: #9aa0ad; }
   .captured .caps-w { color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
   .captured .caps-b { color: #111; text-shadow: -1px -1px 0 #ddd, 1px -1px 0 #ddd, -1px 1px 0 #ddd, 1px 1px 0 #ddd; }
-  #board { display: grid; grid-template-columns: repeat(8, 1fr); width: min(94vw, 520px); aspect-ratio: 1; margin: 4px auto; border: 4px solid #2c2f38; border-radius: 10px; overflow: hidden; user-select: none; touch-action: manipulation; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+  #board { display: grid; grid-template-columns: repeat(8, 1fr); width: min(94vw, 520px); aspect-ratio: 1; margin: 4px auto; border: 4px solid #2c2f38; border-radius: 10px; overflow: hidden; user-select: none; touch-action: none; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
   .sq { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: calc(min(94vw, 520px) / 8 * 0.72); line-height: 1; }
   .sq.light { background: #ffffff; }
   .sq.dark { background: #000000; }
@@ -38,7 +39,7 @@
   .sq.dark .coord { color: #fff; }
   .coord.f { left: 2px; bottom: 1px; }
   .coord.r { right: 2px; top: 1px; }
-  #moves { margin-top: 10px; background: #1b1e26; border: 1px solid #2c303c; border-radius: 8px; padding: 8px 10px; max-height: 130px; overflow-y: auto; font-size: 14px; line-height: 1.7; min-height: 40px; }
+  #moves { margin-top: 10px; background: #1b1e26; border: 1px solid #2c303c; border-radius: 8px; padding: 8px 10px; height: 96px; overflow-y: auto; font-size: 14px; line-height: 1.7; }
   #moves .mv-no { color: #7d8392; margin-right: 2px; }
   #moves .mv-cur { background: #2f6f4f; border-radius: 4px; padding: 0 4px; }
   .help { text-align: center; color: #7d8392; font-size: 12px; margin-top: 10px; }
@@ -514,7 +515,7 @@ const I18N = {
     turnW: 'Turn: White', turnB: 'Turn: Black', check: ' — Check!',
     thinking: 'Computer is thinking…',
     mateW: 'Checkmate! White wins 🎉', mateB: 'Checkmate! Black wins 🎉',
-    stale: 'Draw — stalemate', draw50: 'Draw — 50 moves without pawn/pcapture',
+    stale: 'Draw — stalemate', draw50: 'Draw — 50 moves without a pawn move or capture',
     drawMat: 'Draw — insufficient material', drawRep: 'Draw — threefold repetition',
     new: 'New', undo: 'Undo', flip: 'Flip Board',
     help: 'Tap a piece, then tap a destination. Promotion, castling & en passant follow the official rules.',

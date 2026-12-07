@@ -23,7 +23,10 @@
   .captured .score { font-size: 13px; color: #9aa0ad; }
   .captured .caps-w { color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
   .captured .caps-b { color: #111; text-shadow: -1px -1px 0 #ddd, 1px -1px 0 #ddd, -1px 1px 0 #ddd, 1px 1px 0 #ddd; }
-  #board { display: grid; grid-template-columns: repeat(8, 1fr); width: min(94vw, 520px); aspect-ratio: 1; margin: 4px auto; border: 4px solid #2c2f38; border-radius: 10px; overflow: hidden; user-select: none; touch-action: none; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+  #board { display: grid; grid-template-columns: repeat(8, 1fr); width: min(94vw, 520px); aspect-ratio: 1; margin: 4px auto; border: 4px solid #2c2f38; border-radius: 10px; overflow: hidden; user-select: none; touch-action: none; box-shadow: 0 10px 30px rgba(0,0,0,.55); position: relative; }
+  .fly { position: absolute; width: 12.5%; height: 12.5%; display: flex; align-items: center; justify-content: center; font-size: calc(min(94vw, 520px) / 8 * 0.72); line-height: 1; pointer-events: none; z-index: 5; transition: transform .18s ease-out; will-change: transform; }
+  .fly.pc-w { color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 3px rgba(0,0,0,.6); }
+  .fly.pc-b { color: #111; text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 0 0 3px rgba(255,255,255,.7); }
   .sq { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: calc(min(94vw, 520px) / 8 * 0.72); line-height: 1; }
   .sq.light { background: #ffffff; }
   .sq.dark { background: #000000; }
@@ -559,7 +562,7 @@ function doMove(mv) {
   G.hist.push({ san: san, mv: mv });
   G.lastMove = mv;
   G.sel = null; G.selMoves = [];
-  render();
+  glideMove(mv);
   const info = statusInfo();
   G.over = info.over;
   if (!info.over && G.mode === 'ai' && G.st.turn !== G.human) {
@@ -616,7 +619,26 @@ function undo() {
   render();
 }
 
-function render() {
+// Bidak meluncur dari kotak asal ke kotak tujuan (0,18 dtk), biar mata bisa
+// ngikutin langkahnya — sebelumnya bidak teleport & seluruh papan digambar
+// ulang dalam 1 frame, itu yang keliatan "gerak"/nyentak di HP.
+function glideMove(mv) {
+  render(mv.to); // gambar papan tanpa bidak yang jalan di kotak tujuan
+  const p = G.st.board[mv.to[0]][mv.to[1]];
+  const f = { dr: G.orient === 'w' ? mv.fr[0] : 7 - mv.fr[0], dc: G.orient === 'w' ? mv.fr[1] : 7 - mv.fr[1] };
+  const t = { dr: G.orient === 'w' ? mv.to[0] : 7 - mv.to[0], dc: G.orient === 'w' ? mv.to[1] : 7 - mv.to[1] };
+  const ov = document.createElement('div');
+  ov.className = 'fly ' + (isWhite(p) ? 'pc-w' : 'pc-b');
+  ov.textContent = GLYPH[p];
+  ov.style.left = (f.dc * 12.5) + '%';
+  ov.style.top = (f.dr * 12.5) + '%';
+  boardEl.appendChild(ov);
+  void ov.offsetWidth; // paksa reflow biar posisi awal ke-commit, lalu geser
+  ov.style.transform = 'translate(' + ((t.dc - f.dc) * 100) + '%, ' + ((t.dr - f.dr) * 100) + '%)';
+  setTimeout(function() { ov.remove(); render(); }, 200);
+}
+
+function render(skipTo) {
   // status
   const info = statusInfo();
   if (info.over) {
@@ -642,7 +664,7 @@ function render() {
     if (G.lastMove && ((G.lastMove.fr[0] === r && G.lastMove.fr[1] === c) || (G.lastMove.to[0] === r && G.lastMove.to[1] === c))) sq.classList.add('last');
     if (checkSq && checkSq[0] === r && checkSq[1] === c) sq.classList.add('check-king');
     const p = G.st.board[r][c];
-    if (p) {
+    if (p && !(skipTo && skipTo[0] === r && skipTo[1] === c)) {
       const sp = document.createElement('span');
       sp.className = isWhite(p) ? 'pc-w' : 'pc-b';
       sp.textContent = GLYPH[p];

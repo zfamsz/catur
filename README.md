@@ -2,7 +2,7 @@
 
 Play classic chess in your browser. One single HTML file, no install, no sign-in.
 
-**Live demo:** https://zfamsz.github.io/catur/
+**Live demo:** https://papan-catur.pages.dev/
 
 ## Play
 

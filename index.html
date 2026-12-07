@@ -93,7 +93,7 @@
 
   <div id="moves"></div>
   <div class="help" id="help">Klik bidak, lalu klik kotak tujuan. Promosi, rokade &amp; en passant sudah ikut aturan resmi.</div>
-  <footer>© zfamsz — Catur • v5</footer>
+  <footer>© zfamsz — Catur • v6</footer>
 </div>
 
 <div id="promoDlg"><div class="box">
@@ -621,10 +621,10 @@ function undo() {
 }
 
 // Bidak meluncur dari kotak asal ke kotak tujuan (0,18 dtk), biar mata bisa
-// ngikutin langkahnya — sebelumnya bidak teleport & seluruh papan digambar
-// ulang dalam 1 frame, itu yang keliatan "gerak"/nyentak di HP.
+// ngikutin langkahnya. Papan di bawahnya tidak dibangun ulang (lihat render).
 function glideMove(mv) {
-  render(mv.to); // gambar papan tanpa bidak yang jalan di kotak tujuan
+  glideSq = mv.to;
+  render(); // gambar papan tanpa bidak yang jalan di kotak tujuan
   const p = G.st.board[mv.to[0]][mv.to[1]];
   const f = { dr: G.orient === 'w' ? mv.fr[0] : 7 - mv.fr[0], dc: G.orient === 'w' ? mv.fr[1] : 7 - mv.fr[1] };
   const t = { dr: G.orient === 'w' ? mv.to[0] : 7 - mv.to[0], dc: G.orient === 'w' ? mv.to[1] : 7 - mv.to[1] };
@@ -636,8 +636,24 @@ function glideMove(mv) {
   boardEl.appendChild(ov);
   void ov.offsetWidth; // paksa reflow biar posisi awal ke-commit, lalu geser
   ov.style.transform = 'translate(' + ((t.dc - f.dc) * 100) + '%, ' + ((t.dr - f.dr) * 100) + '%)';
-  setTimeout(function() { ov.remove(); render(); }, 200);
+  setTimeout(function() { ov.remove(); glideSq = null; render(); }, 200);
 }
+
+// 64 kotak dibuat SEKALI saat mulai. render() sesudahnya hanya mengubah isi
+// kotak yang berubah — tidak pernah menghancurkan & membangun ulang papan.
+// (Dulu tiap render() mengosongkan papan lalu membuat 64 kotak baru; di HP
+// 120Hz itu kebaca sebagai papan yang "berkedip/bergerak" tiap langkah.)
+function buildBoard() {
+  boardEl.innerHTML = '';
+  for (let i = 0; i < 64; i++) {
+    const sq = document.createElement('div');
+    sq.className = 'sq';
+    sq.addEventListener('click', onSquare);
+    boardEl.appendChild(sq);
+  }
+}
+
+let glideSq = null; // kotak tujuan bidak yang sedang meluncur (disembunyikan sementara)
 
 function render(skipTo) {
   // status
@@ -651,44 +667,53 @@ function render(skipTo) {
   } else {
     statusEl.textContent = (G.st.turn === 'w' ? t('turnW') : t('turnB')) + (info.check ? t('check') : '');
   }
-  // board
-  boardEl.innerHTML = '';
+  // board: update di tempat, kotak tidak pernah dibuat ulang
   const checkSq = info.check ? kingSquare(G.st, G.st.turn) : null;
+  const skip = skipTo || glideSq;
   for (let i = 0; i < 64; i++) {
     const dr = Math.floor(i / 8), dc = i % 8;
     const r = G.orient === 'w' ? dr : 7 - dr;
     const c = G.orient === 'w' ? dc : 7 - dc;
-    const sq = document.createElement('div');
-    sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+    const sq = boardEl.children[i];
     sq.dataset.r = r; sq.dataset.c = c;
-    if (G.sel && G.sel[0] === r && G.sel[1] === c) sq.classList.add('sel');
-    if (G.lastMove && ((G.lastMove.fr[0] === r && G.lastMove.fr[1] === c) || (G.lastMove.to[0] === r && G.lastMove.to[1] === c))) sq.classList.add('last');
-    if (checkSq && checkSq[0] === r && checkSq[1] === c) sq.classList.add('check-king');
+    let cls = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+    if (G.sel && G.sel[0] === r && G.sel[1] === c) cls += ' sel';
+    if (G.lastMove && ((G.lastMove.fr[0] === r && G.lastMove.fr[1] === c) || (G.lastMove.to[0] === r && G.lastMove.to[1] === c))) cls += ' last';
+    if (checkSq && checkSq[0] === r && checkSq[1] === c) cls += ' check-king';
+    if (sq.className !== cls) sq.className = cls;
     const p = G.st.board[r][c];
-    if (p && !(skipTo && skipTo[0] === r && skipTo[1] === c)) {
-      const sp = document.createElement('span');
-      sp.className = isWhite(p) ? 'pc-w' : 'pc-b';
-      sp.textContent = GLYPH[p];
-      sq.appendChild(sp);
+    let sp = sq.querySelector('.pc-w, .pc-b');
+    if (p && !(skip && skip[0] === r && skip[1] === c)) {
+      const wantCls = isWhite(p) ? 'pc-w' : 'pc-b';
+      if (!sp) { sp = document.createElement('span'); sq.appendChild(sp); }
+      if (sp.className !== wantCls) sp.className = wantCls;
+      if (sp.textContent !== GLYPH[p]) sp.textContent = GLYPH[p];
+    } else if (sp) {
+      sp.remove();
     }
     const mv = G.selMoves.find(function(m){ return m.to[0] === r && m.to[1] === c; });
+    let mark = sq.querySelector('.dot, .ring');
     if (mv) {
-      const mark = document.createElement('div');
-      mark.className = mv.cap ? 'ring' : 'dot';
-      sq.appendChild(mark);
+      const wantMark = mv.cap ? 'ring' : 'dot';
+      if (!mark) { mark = document.createElement('div'); sq.appendChild(mark); }
+      if (mark.className !== wantMark) mark.className = wantMark;
+    } else if (mark) {
+      mark.remove();
     }
+    let cr = sq.querySelector('.coord.r');
     if (dc === 0) {
-      const cr = document.createElement('span');
-      cr.className = 'coord r'; cr.textContent = String(8 - r);
-      sq.appendChild(cr);
+      if (!cr) { cr = document.createElement('span'); cr.className = 'coord r'; sq.appendChild(cr); }
+      if (cr.textContent !== String(8 - r)) cr.textContent = String(8 - r);
+    } else if (cr) {
+      cr.remove();
     }
+    let cf = sq.querySelector('.coord.f');
     if (dr === 7) {
-      const cf = document.createElement('span');
-      cf.className = 'coord f'; cf.textContent = FILES[c];
-      sq.appendChild(cf);
+      if (!cf) { cf = document.createElement('span'); cf.className = 'coord f'; sq.appendChild(cf); }
+      if (cf.textContent !== FILES[c]) cf.textContent = FILES[c];
+    } else if (cf) {
+      cf.remove();
     }
-    sq.addEventListener('click', onSquare);
-    boardEl.appendChild(sq);
   }
   renderCaptured();
   renderMoves();
@@ -826,6 +851,7 @@ $('#btnLang').addEventListener('click', function() {
   applyLang();
 });
 
+buildBoard();
 applyLang();
 }
 </script>

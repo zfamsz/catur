@@ -7,7 +7,8 @@
 <title>Catur — Chess</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { overscroll-behavior: none; }
+  :root { --bw: min(94vw, 520px, calc(100dvh - 480px)); }
+  html, body { overscroll-behavior: none; height: 100%; overflow: hidden; }
   body { background: linear-gradient(160deg, #1e2026 0%, #14161c 100%); color: #e8e8e8; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 12px 10px 28px; }
   .wrap { width: 100%; max-width: 560px; }
   header { text-align: center; margin-bottom: 10px; }
@@ -23,11 +24,11 @@
   .captured .score { font-size: 13px; color: #9aa0ad; }
   .captured .caps-w { color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
   .captured .caps-b { color: #111; text-shadow: -1px -1px 0 #ddd, 1px -1px 0 #ddd, -1px 1px 0 #ddd, 1px 1px 0 #ddd; }
-  #board { display: grid; grid-template-columns: repeat(8, 1fr); width: min(94vw, 520px); aspect-ratio: 1; margin: 4px auto; border: 4px solid #2c2f38; border-radius: 10px; overflow: hidden; user-select: none; touch-action: none; box-shadow: 0 10px 30px rgba(0,0,0,.55); position: relative; }
-  .fly { position: absolute; width: 12.5%; height: 12.5%; display: flex; align-items: center; justify-content: center; font-size: calc(min(94vw, 520px) / 8 * 0.72); line-height: 1; pointer-events: none; z-index: 5; transition: transform .18s ease-out; will-change: transform; }
+  #board { display: grid; grid-template-columns: repeat(8, 1fr); width: var(--bw); aspect-ratio: 1; margin: 4px auto; border: 4px solid #2c2f38; border-radius: 10px; overflow: hidden; user-select: none; touch-action: none; box-shadow: 0 10px 30px rgba(0,0,0,.55); position: relative; }
+  .fly { position: absolute; width: 12.5%; height: 12.5%; display: flex; align-items: center; justify-content: center; font-size: calc(var(--bw) / 8 * 0.72); line-height: 1; pointer-events: none; z-index: 5; transition: transform .18s ease-out; will-change: transform; }
   .fly.pc-w { color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 3px rgba(0,0,0,.6); }
   .fly.pc-b { color: #111; text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 0 0 3px rgba(255,255,255,.7); }
-  .sq { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: calc(min(94vw, 520px) / 8 * 0.72); line-height: 1; }
+  .sq { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: calc(var(--bw) / 8 * 0.72); line-height: 1; }
   .sq.light { background: #ffffff; }
   .sq.dark { background: #000000; }
   .sq .pc-w { color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 3px rgba(0,0,0,.6); }
@@ -92,7 +93,7 @@
 
   <div id="moves"></div>
   <div class="help" id="help">Klik bidak, lalu klik kotak tujuan. Promosi, rokade &amp; en passant sudah ikut aturan resmi.</div>
-  <footer>© zfamsz — Catur</footer>
+  <footer>© zfamsz — Catur • v4</footer>
 </div>
 
 <div id="promoDlg"><div class="box">

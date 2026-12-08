@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- © zfamsz. All rights reserved. Dilarang mengklaim, menjual ulang, atau mengaku sebagai pemilik karya ini. -->
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -9,18 +9,30 @@
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   :root { --bw: min(94vw, 520px); }
   html, body { overscroll-behavior: none; height: 100%; overflow: hidden; }
-  body { background: linear-gradient(160deg, #1e2026 0%, #14161c 100%); color: #e8e8e8; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 12px 10px 28px; }
+  body { background: linear-gradient(160deg, #1e2026 0%, #14161c 100%); color: #e8e8e8; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 12px 10px 28px; }
   .wrap { width: 100%; max-width: 560px; }
-  header { text-align: center; margin-bottom: 10px; }
-  h1 { font-size: 32px; letter-spacing: 2px; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
-  .sub { color: #9aa0ad; font-size: 13px; margin-top: 2px; }
-  .controls { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; }
-  .controls select, .controls button { background: #23262f; color: #e8e8e8; border: 1px solid #3a3e4a; border-radius: 10px; padding: 8px 10px; font-size: 14px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  /* Tinggi elemen di ATAS papan dibuat tetap (bukan min-height) supaya posisi
+     papan identik sejak frame pertama, apa pun urutan font/wrap saat load.
+     .controls atas dicadangkan 2 baris di layar sempit: lebar select berubah
+     saat font emoji dimuat dan baris bisa melipat 1->2 baris tepat setelah
+     load — tanpa cadangan ini papan lompat ~36px ke bawah di HP. */
+  header { text-align: center; margin-bottom: 6px; height: 60px; }
+  h1 { font-size: 30px; letter-spacing: 2px; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .sub { color: #9aa0ad; font-size: 13px; margin-top: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+  @media (max-width: 430px) { .controls.top { min-height: 70px; align-content: flex-start; } }
+  .controls select, .controls button { background: #23262f; color: #e8e8e8; border: 1px solid #3a3e4a; border-radius: 10px; padding: 6px 10px; font-size: 14px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
   .controls button:active, .controls select:active { background: #2f333f; }
   .controls button.primary { background: #2f6f4f; border-color: #2f6f4f; }
-  #status { text-align: center; font-size: 16px; font-weight: 600; min-height: 24px; margin: 6px 0; }
+  #status { text-align: center; font-size: 16px; font-weight: 600; height: 24px; margin: 4px 0; }
   #status .check { color: #ff6b6b; }
-  .captured { min-height: 26px; font-size: 20px; line-height: 1.2; letter-spacing: 1px; padding: 0 2px; display: flex; justify-content: space-between; align-items: center; }
+  /* Pengumuman peristiwa permainan (skak / skakmat / remis): banner menonjol
+     yang tidak bisa terlewat. Disembunyikan saat permainan berjalan normal. */
+  #announce { display: none; margin: 6px 0; padding: 9px 12px; border-radius: 10px; font-size: 15px; font-weight: 700; line-height: 1.4; text-align: center; border: 2px solid transparent; }
+  #announce.warn { display: block; background: #3a2f14; border-color: #b98a1d; color: #ffd76a; }
+  #announce.mate { display: block; background: #4a1d1d; border-color: #e06666; color: #ffd2d2; font-size: 17px; }
+  #announce.draw { display: block; background: #262a33; border-color: #5b606d; color: #cfd3dc; }
+  .captured { height: 24px; font-size: 20px; line-height: 1.2; letter-spacing: 1px; padding: 0 2px; display: flex; justify-content: space-between; align-items: center; }
   .captured .score { font-size: 13px; color: #9aa0ad; }
   .captured .caps-w { color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
   .captured .caps-b { color: #111; text-shadow: -1px -1px 0 #ddd, 1px -1px 0 #ddd, -1px 1px 0 #ddd, 1px 1px 0 #ddd; }
@@ -34,7 +46,7 @@
   .sq .pc-w { color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 3px rgba(0,0,0,.6); }
   .sq .pc-b { color: #111; text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 0 0 3px rgba(255,255,255,.7); }
   .sq.sel { outline: 3px solid #2f6f4f; outline-offset: -3px; }
-  .sq.last { background: #cdd26a !important; }
+  .sq.last { background: #d8dd70 !important; box-shadow: inset 0 0 0 2px rgba(47,111,79,.65); }
   .sq.check-king { background: #e06666 !important; }
   .sq .dot { position: absolute; width: 28%; height: 28%; border-radius: 50%; background: rgba(47,111,79,.75); pointer-events: none; }
   .sq .ring { position: absolute; inset: 4%; border: 4px solid rgba(47,111,79,.8); border-radius: 50%; pointer-events: none; }
@@ -43,11 +55,16 @@
   .sq.dark .coord { color: #fff; }
   .coord.f { left: 2px; bottom: 1px; }
   .coord.r { right: 2px; top: 1px; }
-  #moves { margin-top: 10px; background: #1b1e26; border: 1px solid #2c303c; border-radius: 8px; padding: 8px 10px; height: 96px; overflow-y: auto; font-size: 14px; line-height: 1.7; }
+  #moves { margin-top: 8px; background: #1b1e26; border: 1px solid #2c303c; border-radius: 8px; padding: 8px 10px; height: 76px; overflow-y: auto; font-size: 14px; line-height: 1.7; }
+  #pieceInfo { margin-top: 8px; background: #1b1e26; border: 1px solid #2c303c; border-radius: 8px; padding: 6px 10px; min-height: 34px; font-size: 14px; line-height: 1.45; display: flex; align-items: center; gap: 8px; }
+  #pieceInfo .pi-glyph { font-size: 24px; line-height: 1; flex: none; }
+  #pieceInfo .pi-glyph.pc-w { color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+  #pieceInfo .pi-glyph.pc-b { color: #111; text-shadow: -1px -1px 0 #ddd, 1px -1px 0 #ddd, -1px 1px 0 #ddd, 1px 1px 0 #ddd; }
+  #pieceInfo .pi-hint { color: #7d8392; }
   #moves .mv-no { color: #7d8392; margin-right: 2px; }
   #moves .mv-cur { background: #2f6f4f; border-radius: 4px; padding: 0 4px; }
-  .help { text-align: center; color: #7d8392; font-size: 12px; margin-top: 10px; }
-  footer { text-align: center; color: #5b606d; font-size: 12px; margin-top: 14px; }
+  .help { text-align: center; color: #7d8392; font-size: 12px; margin-top: 6px; }
+  footer { text-align: center; color: #5b606d; font-size: 12px; margin-top: 8px; }
   #promoDlg { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; align-items: center; justify-content: center; z-index: 10; }
   #promoDlg .box { background: #23262f; border: 1px solid #3a3e4a; border-radius: 12px; padding: 18px; text-align: center; }
   #promoDlg .box p { margin-bottom: 12px; font-weight: 600; }
@@ -63,41 +80,44 @@
     <div class="sub" id="subtitle">Catur klasik — lawan komputer atau teman</div>
   </header>
 
-  <div class="controls">
+  <div class="controls top">
     <select id="modeSel" aria-label="Mode">
-      <option value="ai">🤖 vs Komputer</option>
-      <option value="2p">👥 2 Pemain</option>
+      <option value="ai">🤖 vs Computer</option>
+      <option value="2p">👥 2 Players</option>
     </select>
-    <select id="diffSel" aria-label="Kesulitan">
-      <option value="easy">Mudah</option>
-      <option value="medium" selected>Sedang</option>
-      <option value="hard">Sulit</option>
+    <select id="diffSel" aria-label="Difficulty">
+      <option value="easy">Easy</option>
+      <option value="medium" selected>Medium</option>
+      <option value="hard">Hard</option>
     </select>
-    <select id="colorSel" aria-label="Main sebagai">
-      <option value="w">Main Putih</option>
-      <option value="b">Main Hitam</option>
+    <select id="colorSel" aria-label="Play as">
+      <option value="w">Play White</option>
+      <option value="b">Play Black</option>
     </select>
-    <button id="btnLang" type="button">EN</button>
+    <button id="btnLang" type="button">ID</button>
   </div>
 
   <div id="status"></div>
+  <div id="announce"></div>
   <div class="captured"><span class="caps-b" id="capB"></span><span class="score" id="scoreB"></span></div>
   <div id="board"></div>
   <div class="captured"><span class="caps-w" id="capW"></span><span class="score" id="scoreW"></span></div>
 
   <div class="controls">
-    <button id="btnNew" type="button" class="primary">🔄 <span data-i18n="new">Baru</span></button>
-    <button id="btnUndo" type="button">↩️ <span data-i18n="undo">Urungkan</span></button>
-    <button id="btnFlip" type="button">🔃 <span data-i18n="flip">Balik Papan</span></button>
+    <button id="btnNew" type="button" class="primary">🔄 <span data-i18n="new">New</span></button>
+    <button id="btnUndo" type="button">↩️ <span data-i18n="undo">Undo</span></button>
+    <button id="btnFlip" type="button">🔃 <span data-i18n="flip">Flip Board</span></button>
+    <button id="btnSound" type="button"><span id="soundLabel">🔊 Sound: On</span></button>
   </div>
 
+  <div id="pieceInfo"></div>
   <div id="moves"></div>
-  <div class="help" id="help">Klik bidak, lalu klik kotak tujuan. Promosi, rokade &amp; en passant sudah ikut aturan resmi.</div>
-  <footer>© zfamsz — Catur • v6</footer>
+  <div class="help" id="help">Tap a piece, then tap a destination. Promotion, castling &amp; en passant follow the official rules.</div>
+  <footer>© zfamsz — Catur • v8</footer>
 </div>
 
 <div id="promoDlg"><div class="box">
-  <p id="promoTitle">Promosi jadi:</p>
+  <p id="promoTitle">Promote to:</p>
   <div class="row" id="promoRow"></div>
 </div></div>
 
@@ -510,9 +530,29 @@ const I18N = {
     mateW: 'Skakmat! Putih menang 🎉', mateB: 'Skakmat! Hitam menang 🎉',
     stale: 'Remis — jalan buntu (stalemate)', draw50: 'Remis — 50 langkah tanpa pion/dimakan',
     drawMat: 'Remis — materi tidak cukup', drawRep: 'Remis — posisi berulang 3x',
+    mateDescW: 'Skakmat! Raja tidak bisa lari — Putih menang.',
+    mateDescB: 'Skakmat! Raja tidak bisa lari — Hitam menang.',
+    checkDesc: 'Skak! Raja sedang diserang.',
+    drawDescStale: 'Remis — jalan buntu. Tidak ada yang bisa menang.',
+    drawDesc50: 'Remis — 50 langkah tanpa pion bergerak atau makan.',
+    drawDescMat: 'Remis — materi tidak cukup untuk skakmat.',
+    drawDescRep: 'Remis — posisi yang sama terulang tiga kali.',
+    cantCapture: 'Tidak bisa makan di sana — tidak ada langkah makan yang sah ke kotak itu.',
     new: 'Baru', undo: 'Urungkan', flip: 'Balik Papan',
     help: 'Klik bidak, lalu klik kotak tujuan. Promosi, rokade & en passant sudah ikut aturan resmi.',
-    promo: 'Promosi jadi:', white: 'Putih', black: 'Hitam'
+    promo: 'Promosi jadi:', white: 'Putih', black: 'Hitam',
+    soundOn: '🔊 Suara: Nyala', soundOff: '🔇 Suara: Mati',
+    modeAI: '🤖 vs Komputer', mode2p: '👥 2 Pemain',
+    diffEasy: 'Mudah', diffMed: 'Sedang', diffHard: 'Sulit',
+    colorW: 'Main Putih', colorB: 'Main Hitam',
+    pieceK: 'Raja', pieceQ: 'Menteri', pieceR: 'Benteng', pieceB: 'Gajah', pieceN: 'Kuda', pieceP: 'Pion',
+    moveK: 'Satu kotak ke segala arah. Bisa rokade.',
+    moveQ: 'Bebas ke segala arah.',
+    moveR: 'Lurus mendatar atau tegak.',
+    moveB: 'Diagonal, bebas jauh.',
+    moveN: 'Bentuk L dan melompati bidak.',
+    moveP: 'Maju, makan diagonal, lalu promosi.',
+    pieceHint: 'Pilih bidak untuk melihat cara geraknya.'
   },
   en: {
     title: '♞ Chess', subtitle: 'Classic chess — vs computer or a friend',
@@ -521,14 +561,106 @@ const I18N = {
     mateW: 'Checkmate! White wins 🎉', mateB: 'Checkmate! Black wins 🎉',
     stale: 'Draw — stalemate', draw50: 'Draw — 50 moves without a pawn move or capture',
     drawMat: 'Draw — insufficient material', drawRep: 'Draw — threefold repetition',
+    mateDescW: 'Checkmate! The king has no escape — White wins.',
+    mateDescB: 'Checkmate! The king has no escape — Black wins.',
+    checkDesc: 'Check! The king is under attack.',
+    drawDescStale: 'Draw — stalemate. Neither side can win.',
+    drawDesc50: 'Draw — 50 moves without a pawn move or capture.',
+    drawDescMat: 'Draw — not enough material to checkmate.',
+    drawDescRep: 'Draw — the same position repeated three times.',
+    cantCapture: "Can't capture there — no legal capture on that square.",
     new: 'New', undo: 'Undo', flip: 'Flip Board',
     help: 'Tap a piece, then tap a destination. Promotion, castling & en passant follow the official rules.',
-    promo: 'Promote to:', white: 'White', black: 'Black'
+    promo: 'Promote to:', white: 'White', black: 'Black',
+    soundOn: '🔊 Sound: On', soundOff: '🔇 Sound: Off',
+    modeAI: '🤖 vs Computer', mode2p: '👥 2 Players',
+    diffEasy: 'Easy', diffMed: 'Medium', diffHard: 'Hard',
+    colorW: 'Play White', colorB: 'Play Black',
+    pieceK: 'King', pieceQ: 'Queen', pieceR: 'Rook', pieceB: 'Bishop', pieceN: 'Knight', pieceP: 'Pawn',
+    moveK: 'Moves one square in any direction.',
+    moveQ: 'Moves any number of squares in any direction.',
+    moveR: 'Moves any number of squares straight.',
+    moveB: 'Moves any number of squares diagonally.',
+    moveN: 'Moves in an L-shape and jumps over pieces.',
+    moveP: 'Moves forward, captures diagonally, promotes.',
+    pieceHint: 'Select a piece to see how it moves.'
   }
 };
 
 const $ = function(s) { return document.querySelector(s); };
 const boardEl = $('#board'), statusEl = $('#status'), movesEl = $('#moves');
+
+/* ================= Suara (WebAudio, tanpa file) ================= */
+/* Semua bunyi berupa nada murni — tidak ada ucapan/kata, jadi tidak ada
+   soal bahasa. AudioContext baru dibuat saat ada ketukan pengguna
+   (aturan autoplay browser). Tidak ada error bila audio tidak tersedia.
+   Setiap bidak yang bergerak WAJIB berbunyi: tiap jenis bidak nadanya
+   beda tipis (frekuensi dasar per jenis), jadi dari bunyinya ketahuan
+   bidak apa yang jalan. Capture, skak, dan skakmat tetap pakai bunyi
+   khasnya masing-masing; rokade & promosi punya bunyi sendiri. */
+const PIECE_FREQ = { P: 520, N: 660, B: 740, R: 440, Q: 880, K: 600 };
+const SFX = {
+  ctx: null,
+  muted: false,
+  log: [],
+  ensure: function() {
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    } catch (e) { return null; }
+  },
+  tone: function(freq, dur, type, gain, delay) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    try {
+      const t0 = ctx.currentTime + (delay || 0);
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type || 'triangle';
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gain || 0.15, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.05);
+    } catch (e) { /* suara tidak boleh merusak permainan */ }
+  },
+  play: function(name, piece) {
+    if (this.muted) return;
+    try { this.log.push(piece ? name + ':' + piece : name); } catch (e) {}
+    if (name === 'move') this.tone(PIECE_FREQ[piece] || 600, 0.07, 'triangle', 0.15);
+    else if (name === 'capture') { this.tone(300, 0.08, 'square', 0.10); this.tone(520, 0.07, 'triangle', 0.12, 0.03); }
+    else if (name === 'check') { this.tone(880, 0.09, 'sine', 0.18); this.tone(659, 0.13, 'sine', 0.18, 0.10); }
+    else if (name === 'mate') { const n = [523, 659, 784, 1047]; for (let i = 0; i < n.length; i++) this.tone(n[i], 0.13, 'triangle', 0.16, i * 0.11); }
+    else if (name === 'draw') { this.tone(440, 0.15, 'sine', 0.14); this.tone(330, 0.18, 'sine', 0.14, 0.14); }
+    else if (name === 'castle') { this.tone(600, 0.07, 'triangle', 0.15); this.tone(440, 0.07, 'triangle', 0.15, 0.08); }
+    else if (name === 'promote') { this.tone(520, 0.07, 'triangle', 0.15); this.tone(1047, 0.12, 'triangle', 0.16, 0.07); }
+    else if (name === 'invalid') this.tone(150, 0.12, 'square', 0.07);
+    else if (name === 'click') this.tone(950, 0.03, 'triangle', 0.07);
+  }
+};
+try { SFX.muted = localStorage.getItem('catur-sound') === 'off'; } catch (e) {}
+if (typeof window !== 'undefined') { window.__sfxLog = SFX.log; window.__sfxState = function() { return SFX.ctx ? SFX.ctx.state : 'none'; }; }
+/* Hook debug untuk verifikasi otomatis (skrip CDP): pasang posisi dari FEN
+   lalu gambar ulang. Tidak dipakai saat main biasa. */
+if (typeof window !== 'undefined') {
+  window.__setPos = function(fen) {
+    try {
+      G.st = Chess.loadFEN(fen);
+      G.hist = []; G.counts = {}; G.counts[posKey(G.st)] = 1;
+      G.lastMove = null; G.sel = null; G.selMoves = []; G.hint = null;
+      G.over = false; G.gameId++;
+      render();
+      return true;
+    } catch (e) { return false; }
+  };
+  window.__boardAt = function(r, c) { return G.st.board[r][c]; };
+}
 
 const G = {
   st: startState(),
@@ -536,12 +668,13 @@ const G = {
   counts: {},         // posKey -> count
   sel: null,          // [r,c]
   selMoves: [],
+  hint: null,         // {key, until} — pesan singkat (mis. makan tidak sah)
   lastMove: null,
   orient: 'w',
   mode: 'ai',
   human: 'w',
   diff: 'medium',
-  lang: 'id',
+  lang: 'en',
   gameId: 0,
   over: false
 };
@@ -562,10 +695,19 @@ function doMove(mv) {
   G.counts[key] = (G.counts[key] || 0) + 1;
   G.hist.push({ san: san, mv: mv });
   G.lastMove = mv;
-  G.sel = null; G.selMoves = [];
+  G.sel = null; G.selMoves = []; G.hint = null;
   glideMove(mv);
   const info = statusInfo();
   G.over = info.over;
+  // Setiap langkah berbunyi — tidak ada langkah yang diam.
+  if (info.over) {
+    if (info.result === 'checkmate') SFX.play('mate');
+    else SFX.play('draw');
+  } else if (info.check) SFX.play('check');
+  else if (mv.cap) SFX.play('capture');
+  else if (mv.castle) SFX.play('castle');
+  else if (mv.promo) SFX.play('promote');
+  else SFX.play('move', mv.piece); // nada beda tipis per jenis bidak
   if (!info.over && G.mode === 'ai' && G.st.turn !== G.human) {
     statusEl.textContent = t('thinking');
     const gid = G.gameId;
@@ -587,7 +729,7 @@ function rebuildFromHist() {
     G.counts[key] = (G.counts[key] || 0) + 1;
   }
   G.lastMove = G.hist.length ? G.hist[G.hist.length - 1].mv : null;
-  G.sel = null; G.selMoves = [];
+  G.sel = null; G.selMoves = []; G.hint = null;
   G.over = statusInfo().over;
 }
 
@@ -597,7 +739,7 @@ function newGame() {
   G.hist = [];
   G.counts = {};
   G.counts[posKey(G.st)] = 1;
-  G.lastMove = null; G.sel = null; G.selMoves = [];
+  G.lastMove = null; G.sel = null; G.selMoves = []; G.hint = null;
   G.over = false;
   render();
   if (G.mode === 'ai' && G.human === 'b') {
@@ -665,7 +807,25 @@ function render(skipTo) {
     else if (info.result === 'draw-material') statusEl.textContent = t('drawMat');
     else if (info.result === 'draw-repetition') statusEl.textContent = t('drawRep');
   } else {
-    statusEl.textContent = (G.st.turn === 'w' ? t('turnW') : t('turnB')) + (info.check ? t('check') : '');
+    statusEl.innerHTML = (G.st.turn === 'w' ? t('turnW') : t('turnB')) + (info.check ? ' <span class="check">' + t('check') + '</span>' : '');
+  }
+  // Pengumuman peristiwa (skak / skakmat / remis): banner menonjol yang
+  // tidak bisa terlewat, dengan pola yang sama untuk ketiganya.
+  const ann = document.querySelector('#announce');
+  if (ann) {
+    if (info.over) {
+      if (info.result === 'checkmate') { ann.className = 'mate'; ann.textContent = info.winner === 'w' ? t('mateDescW') : t('mateDescB'); }
+      else if (info.result === 'stalemate') { ann.className = 'draw'; ann.textContent = t('drawDescStale'); }
+      else if (info.result === 'draw-50') { ann.className = 'draw'; ann.textContent = t('drawDesc50'); }
+      else if (info.result === 'draw-material') { ann.className = 'draw'; ann.textContent = t('drawDescMat'); }
+      else if (info.result === 'draw-repetition') { ann.className = 'draw'; ann.textContent = t('drawDescRep'); }
+      else { ann.className = 'draw'; ann.textContent = ''; }
+      ann.style.display = 'block';
+    } else if (info.check) {
+      ann.className = 'warn'; ann.textContent = t('checkDesc'); ann.style.display = 'block';
+    } else {
+      ann.style.display = 'none';
+    }
   }
   // board: update di tempat, kotak tidak pernah dibuat ulang
   const checkSq = info.check ? kingSquare(G.st, G.st.turn) : null;
@@ -715,8 +875,29 @@ function render(skipTo) {
       cf.remove();
     }
   }
+  renderPieceInfo();
   renderCaptured();
   renderMoves();
+}
+
+function renderPieceInfo() {
+  const el = $('#pieceInfo');
+  if (!el) return;
+  // Pesan singkat (mis. ketuk makan yang tidak sah) mengalahkan isi biasa
+  // selama masih dalam batas waktunya, lalu panel kembali normal.
+  if (G.hint && Date.now() < G.hint.until) {
+    el.innerHTML = '<span class="pi-hint" style="color:#ffb454">⚠️ ' + t(G.hint.key) + '</span>';
+    return;
+  }
+  if (G.sel) {
+    const p = G.st.board[G.sel[0]][G.sel[1]];
+    if (p) {
+      const ty = pieceType(p);
+      el.innerHTML = '<span class="pi-glyph ' + (isWhite(p) ? 'pc-w' : 'pc-b') + '">' + GLYPH[p] + '</span><span><b>' + t('piece' + ty) + '</b> — ' + t('move' + ty) + '</span>';
+      return;
+    }
+  }
+  el.innerHTML = '<span class="pi-hint">' + t('pieceHint') + '</span>';
 }
 
 function renderCaptured() {
@@ -784,9 +965,24 @@ function onSquare(e) {
   if (p && pieceColor(p) === G.st.turn) {
     G.sel = [r, c];
     G.selMoves = legalMoves(G.st).filter(function(m){ return m.fr[0] === r && m.fr[1] === c; });
+    G.hint = null;
     render();
   } else {
-    G.sel = null; G.selMoves = [];
+    if (G.sel) {
+      SFX.play('invalid');
+      if (p && pieceColor(p) !== G.st.turn) {
+        // Ketuk bidak musuh yang TIDAK bisa dimakan: jangan diam saja.
+        // Jelaskan alasannya di panel, dan biarkan bidak tetap dipilih
+        // supaya pemain bisa langsung coba kotak lain. (Di posisi video
+        // famsz, Putih memang tidak punya satu pun langkah makan yang sah
+        // — game-nya benar, yang kurang hanya penjelasan ini.)
+        G.hint = { key: 'cantCapture', until: Date.now() + 2500 };
+        setTimeout(function() { if (G.hint && Date.now() >= G.hint.until) { G.hint = null; render(); } }, 2600);
+        render();
+        return;
+      }
+      G.sel = null; G.selMoves = [];
+    }
     render();
   }
 }
@@ -808,12 +1004,18 @@ function showPromo(promos) {
     sp.style.textShadow = color === 'w' ? '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000' : 'none';
     b.appendChild(sp);
     b.addEventListener('click', function() {
+      SFX.play('click');
       dlg.style.display = 'none';
       doMove(mv);
     });
     row.appendChild(b);
   }
   dlg.style.display = 'flex';
+}
+
+function renderSoundBtn() {
+  const el = $('#soundLabel');
+  if (el) el.textContent = SFX.muted ? t('soundOff') : t('soundOn');
 }
 
 function applyLang() {
@@ -825,6 +1027,14 @@ function applyLang() {
   document.querySelectorAll('[data-i18n="new"]').forEach(function(el){ el.textContent = t('new'); });
   document.querySelectorAll('[data-i18n="undo"]').forEach(function(el){ el.textContent = t('undo'); });
   document.querySelectorAll('[data-i18n="flip"]').forEach(function(el){ el.textContent = t('flip'); });
+  document.querySelector('#modeSel option[value="ai"]').textContent = t('modeAI');
+  document.querySelector('#modeSel option[value="2p"]').textContent = t('mode2p');
+  document.querySelector('#diffSel option[value="easy"]').textContent = t('diffEasy');
+  document.querySelector('#diffSel option[value="medium"]').textContent = t('diffMed');
+  document.querySelector('#diffSel option[value="hard"]').textContent = t('diffHard');
+  document.querySelector('#colorSel option[value="w"]').textContent = t('colorW');
+  document.querySelector('#colorSel option[value="b"]').textContent = t('colorB');
+  renderSoundBtn();
   render();
 }
 
@@ -840,15 +1050,23 @@ $('#colorSel').addEventListener('change', function(e) {
   G.orient = G.human;
   newGame();
 });
-$('#btnNew').addEventListener('click', newGame);
-$('#btnUndo').addEventListener('click', undo);
+$('#btnNew').addEventListener('click', function() { SFX.play('click'); newGame(); });
+$('#btnUndo').addEventListener('click', function() { SFX.play('click'); undo(); });
 $('#btnFlip').addEventListener('click', function() {
+  SFX.play('click');
   G.orient = G.orient === 'w' ? 'b' : 'w';
   render();
 });
 $('#btnLang').addEventListener('click', function() {
+  SFX.play('click');
   G.lang = G.lang === 'id' ? 'en' : 'id';
   applyLang();
+});
+$('#btnSound').addEventListener('click', function() {
+  SFX.muted = !SFX.muted;
+  try { localStorage.setItem('catur-sound', SFX.muted ? 'off' : 'on'); } catch (e) {}
+  renderSoundBtn();
+  if (!SFX.muted) SFX.play('click');
 });
 
 buildBoard();

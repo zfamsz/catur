@@ -4,7 +4,7 @@ Play classic chess in your browser. One single HTML file, no install, no sign-in
 
 **Live demo:** https://papan-catur.pages.dev/ · also on GitHub Pages: https://zfamsz.github.io/catur/
 
-**Version: v8** — per-piece move sounds, check/checkmate/draw announcement banners, and an explanation when a capture isn't legal.
+**Version: v9** — green board (light #eeeed2 / dark #769656) so white pieces stay visible; per-piece move sounds, check/checkmate/draw announcement banners, and an explanation when a capture isn't legal.
 
 ## Play
 

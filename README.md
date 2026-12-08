@@ -2,13 +2,22 @@
 
 Play classic chess in your browser. One single HTML file, no install, no sign-in.
 
-**Live demo:** https://papan-catur.pages.dev/
+**Live demo:** https://papan-catur.pages.dev/ · also on GitHub Pages: https://zfamsz.github.io/catur/
+
+**Version: v8** — per-piece move sounds, check/checkmate/draw announcement banners, and an explanation when a capture isn't legal.
 
 ## Play
 
 - **vs Computer** — 3 levels: Easy, Medium, Hard. Play as White or Black.
 - **2 Players** — pass-and-play on one screen.
-- Tap a piece, then tap a destination. Legal moves are highlighted.
+- Tap a piece, then tap a destination. Legal moves are highlighted; captures show a ring.
+- **Piece guide** — tap a piece to see its name and how it moves.
+- **Sound effects** — every piece move has a sound (each piece type a slightly
+  different tone), plus distinct sounds for capture, check, checkmate, draw,
+  castling and promotion (WebAudio, no files), with a mute toggle.
+- **Event announcements** — check, checkmate and draws get a prominent banner
+  ("Checkmate! The king has no escape — White wins."), not just the status line.
+- Tapping an enemy piece that can't be captured explains why instead of failing silently.
 
 ## Rules included
 
@@ -19,7 +28,7 @@ algebraic notation (SAN).
 
 ## Language
 
-Interface in Bahasa Indonesia with an EN toggle.
+Interface in English (default) with an ID toggle.
 
 ## Files
 

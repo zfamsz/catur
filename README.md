@@ -1,45 +1,37 @@
-# ♞ Catur — Classic Chess
+# Catur
 
-Play classic chess in your browser. One single HTML file, no install, no sign-in.
+A single-file chess game against the computer, with full rules and an Indonesian/English toggle.
 
-**Live demo:** https://papan-catur.pages.dev/ · also on GitHub Pages: https://zfamsz.github.io/catur/
+## How to play
 
-**Version: v9** — green board (light #eeeed2 / dark #769656) so white pieces stay visible; per-piece move sounds, check/checkmate/draw announcement banners, and an explanation when a capture isn't legal.
+You play White. Tap or click one of your pieces, then tap the square you want to move to. Legal moves are highlighted. Pawns promote to a queen automatically. Use the "Main lagi / Play again" button to start a new game.
 
-## Play
+- Phone: tap a piece, then tap the destination square.
+- Keyboard: no keyboard controls; mouse or touch only.
 
-- **vs Computer** — 3 levels: Easy, Medium, Hard. Play as White or Black.
-- **2 Players** — pass-and-play on one screen.
-- Tap a piece, then tap a destination. Legal moves are highlighted; captures show a ring.
-- **Piece guide** — tap a piece to see its name and how it moves.
-- **Sound effects** — every piece move has a sound (each piece type a slightly
-  different tone), plus distinct sounds for capture, check, checkmate, draw,
-  castling and promotion (WebAudio, no files), with a mute toggle.
-- **Event announcements** — check, checkmate and draws get a prominent banner
-  ("Checkmate! The king has no escape — White wins."), not just the status line.
-- Tapping an enemy piece that can't be captured explains why instead of failing silently.
+## Features
 
-## Rules included
+- Full chess rules: castling, en passant, pawn double-step, promotion, check, checkmate, and stalemate detection.
+- Moves that would leave your king in check are not allowed.
+- Simple computer opponent that prefers captures and checks.
+- Captured pieces are shown.
+- Indonesian/English language toggle (default Indonesian), saved in the browser.
+- WebAudio sound effects (select, move, capture, check, win/lose) with a mute button 🔊/🔇, saved in the browser. Sound starts after the first interaction, as browsers require.
 
-Full official rules: check, checkmate, stalemate, castling, en passant,
-promotion (choose Queen / Rook / Bishop / Knight), 50-move rule,
-insufficient material, and threefold repetition. Move list in standard
-algebraic notation (SAN).
+## Run it
 
-## Language
+Open `index.html` in any modern browser. No build step, no server needed.
 
-Interface in English (default) with an ID toggle.
+## Tools
 
-## Files
+Built as a single HTML file with plain HTML, CSS, and JavaScript (DOM grid, no canvas). No build step and no external assets.
 
-- `index.html` — the whole game (engine + AI + UI), no dependencies
-- `opengame.json` — OpenGame metadata
+JetBrains tooling will be used for the final polish once the All Products Pack license from the hackathon is received. It has not been used yet, so there is no `.idea`/`.junie` evidence in this package at this stage.
 
-## Engine
+## AI disclosure
 
-The AI is a negamax search with alpha-beta pruning, piece-square tables,
-and capture-first move ordering. The rules engine is covered by 21
-automated tests (mate, stalemate, castling, en passant, promotion,
-repetition, SAN).
+Built with the help of Youra, an AI agent, under the direction of zfamsz. Game concept, direction, and final decisions are zfamsz's.
 
-© zfamsz. All rights reserved.
+## License
+
+MIT License. Copyright (c) 2026 zfamsz.

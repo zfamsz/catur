@@ -23,6 +23,11 @@
   .wp{color:#ffffff;text-shadow:0 1px 2px #000,0 0 3px #000}
   .bp{color:#161616;text-shadow:0 1px 2px rgba(255,255,255,.35)}
   #captured{width:min(520px,100%);padding:8px 16px 0;font-size:20px;min-height:30px;text-align:center}
+  #modes{width:min(520px,100%);display:flex;gap:8px;padding:4px 16px 0;align-items:center}
+  #modes span{font-weight:700;font-size:13px}
+  #modes button{flex:1;padding:9px 0}
+  #modes button.on{background:#e8a33d;color:#241505}
+  #modes button:disabled{opacity:.4;cursor:default}
   footer{padding:8px 16px 14px;font-size:12px;color:#c9b18c;text-align:center}
 </style>
 </head>
@@ -35,6 +40,13 @@
     <button id="restart" type="button">Main lagi</button>
   </div>
 </header>
+<div id="modes">
+  <span data-i="mode">Mode:</span>
+  <button id="modeEasy" class="ghost" type="button">Mudah</button>
+  <button id="modeMed" class="ghost" type="button">Sedang</button>
+  <button id="modeHard" class="ghost" type="button">Sulit</button>
+  <button id="undo" type="button">↩ Undo</button>
+</div>
 <div id="status"></div>
 <div id="boardWrap"><div id="board"></div></div>
 <div id="captured"></div>
@@ -46,12 +58,14 @@ const T = {
       foot:"Kamu putih. Ketuk bidak, lalu ketuk kotak tujuannya. Pion promosi otomatis jadi ratu.",
       your:"Giliran kamu (putih)", comp:"Komputer mikir…", check:"Skak! ",
       mateWin:"Skakmat! Kamu menang 🎉", mateLose:"Skakmat! Komputer menang",
-      draw:"Remis — tidak ada langkah sah", captured:"Bidak tertangkap: "},
+      draw:"Remis — tidak ada langkah sah", captured:"Bidak tertangkap: ",
+      mode:"Mode:", easy:"Mudah", med:"Sedang", hard:"Sulit", undo:"↩ Undo"},
   en:{title:"Chess",restart:"Play again",
       foot:"You are white. Tap a piece, then tap its destination square. Pawns promote to queen automatically.",
       your:"Your turn (white)", comp:"Computer is thinking…", check:"Check! ",
       mateWin:"Checkmate! You win 🎉", mateLose:"Checkmate! Computer wins",
-      draw:"Draw — no legal moves", captured:"Captured pieces: "}
+      draw:"Draw — no legal moves", captured:"Captured pieces: ",
+      mode:"Mode:", easy:"Easy", med:"Medium", hard:"Hard", undo:"↩ Undo"}
 };
 let lang = localStorage.getItem("catur-lang") || "id";
 let muted = localStorage.getItem("catur-muted-v2") === "1";
@@ -91,6 +105,8 @@ const GLYPH = {w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},
                b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
 const VAL = {p:1, n:3, b:3, r:5, q:9, k:100};
 let board, turn, selected, legalCache, castling, enPassant, gameOver, capturedList;
+let level = localStorage.getItem("catur-level") || "med";
+let history = [];
 
 function startPos(){
   const back = ["r","n","b","q","k","b","n","r"];
@@ -103,7 +119,7 @@ function startPos(){
   }
   turn = "w"; selected = null; legalCache = [];
   castling = {wK:true, wQ:true, bK:true, bQ:true};
-  enPassant = null; gameOver = false; capturedList = [];
+  enPassant = null; gameOver = false; capturedList = []; history = [];
 }
 const inside = (r,c) => r>=0 && r<8 && c>=0 && c<8;
 const opp = c => c === "w" ? "b" : "w";
@@ -254,25 +270,76 @@ function afterMove(captured){
   render();
   return false;
 }
+function evaluate(bd){
+  let sc = 0;
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const p = bd[r][c]; if(!p) continue;
+    const center = (r>=2&&r<=5&&c>=2&&c<=5) ? 0.15 : 0;
+    sc += (p.c==="b" ? 1 : -1) * (VAL[p.t] + center);
+  }
+  return sc;
+}
+function legalOn(bd, color, cast, ep){
+  const out = [];
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const p = bd[r][c];
+    if(!p || p.c !== color) continue;
+    for(const m of pseudoMoves(bd, r, c, cast, ep)){
+      if(m.castle){
+        const home = color === "w" ? 7 : 0;
+        const pass = m.castle === "K" ? [4,5,6] : [4,3,2];
+        if(pass.some(cc => attacked(bd, home, cc, opp(color)))) continue;
+      }
+      if(!inCheck(applyOn(bd, m), color)) out.push(m);
+    }
+  }
+  return out;
+}
+function search(bd, depth, alpha, beta, color){
+  const moves = legalOn(bd, color, null, null);
+  if(!moves.length) return inCheck(bd, color) ? (color==="b" ? -999 : 999) : 0;
+  if(depth === 0) return evaluate(bd);
+  moves.sort((a,b) => (bd[b.tr][b.tc] ? VAL[bd[b.tr][b.tc].t] : 0) - (bd[a.tr][a.tc] ? VAL[bd[a.tr][a.tc].t] : 0));
+  if(color === "b"){
+    let best = -Infinity;
+    for(const m of moves){
+      best = Math.max(best, search(applyOn(bd,m), depth-1, alpha, beta, "w"));
+      alpha = Math.max(alpha, best);
+      if(beta <= alpha) break;
+    }
+    return best;
+  }
+  let best = Infinity;
+  for(const m of moves){
+    best = Math.min(best, search(applyOn(bd,m), depth-1, alpha, beta, "b"));
+    beta = Math.min(beta, best);
+    if(beta <= alpha) break;
+  }
+  return best;
+}
 function aiMove(){
   if(gameOver || turn !== "b") return;
   const moves = legalMoves("b");
   if(!moves.length) return;
-  let bestScore = -Infinity;
-  const scored = moves.map(m => {
-    let s = Math.random() * 0.6;
-    const target = m.ep ? board[m.fr][m.tc] : board[m.tr][m.tc];
-    if(target) s += VAL[target.t] * 10;
-    if(m.promo) s += 90;
-    const nb = applyOn(board, m);
-    if(inCheck(nb, "w")) s += 4;
-    // jangan kasih bidak gratis: kotak tujuan diserang putih
-    if(attacked(nb, m.tr, m.tc, "w")) s -= VAL[board[m.fr][m.fc].t] * 6;
-    if(s > bestScore) bestScore = s;
-    return {m, s};
-  });
-  const top = scored.filter(x => x.s >= bestScore - 0.001);
-  const pick = top[Math.floor(Math.random()*top.length)].m;
+  let pick;
+  if(level === "easy"){
+    // mudah: kebanyakan acak, kadang ambil tangkapan
+    const caps = moves.filter(m => board[m.tr][m.tc] || m.ep);
+    pick = (caps.length && Math.random() < 0.5)
+      ? caps[Math.floor(Math.random()*caps.length)]
+      : moves[Math.floor(Math.random()*moves.length)];
+  } else {
+    const depth = level === "hard" ? 3 : 2;
+    let bestScore = -Infinity;
+    const scored = moves.map(m => {
+      const sc = search(applyOn(board, m), depth-1, -Infinity, Infinity, "w")
+               + Math.random() * (level === "hard" ? 0.02 : 0.25);
+      if(sc > bestScore) bestScore = sc;
+      return {m, sc};
+    });
+    const top = scored.filter(x => x.sc >= bestScore - 0.001);
+    pick = top[Math.floor(Math.random()*top.length)].m;
+  }
   const captured = doMove(pick);
   afterMove(captured);
 }
@@ -296,6 +363,7 @@ function render(){
     el.classList.toggle("hint", !!hint && !p);
     el.classList.toggle("caphint", !!hint && !!p);
   }
+  $("undo").disabled = !history.length || turn !== "w";
   $("captured").textContent = capturedList.length
     ? T[lang].captured + capturedList.map(p => GLYPH[p.c][p.t]).join(" ")
     : "";
@@ -306,6 +374,7 @@ function onSquare(r,c){
   if(selected){
     const m = legalCache.find(x => x.tr===r && x.tc===c);
     if(m){
+      history.push(JSON.stringify({board, castling, enPassant, capturedList}));
       const captured = doMove(m);
       if(!afterMove(captured)) setTimeout(aiMove, 450);
       return;
@@ -327,6 +396,14 @@ function applyLang(){
   $("lang").textContent = lang === "id" ? "EN" : "ID";
   $("mute").textContent = muted ? "🔇" : "🔊";
   $("restart").textContent = T[lang].restart;
+  $("modeEasy").textContent = T[lang].easy;
+  $("modeMed").textContent = T[lang].med;
+  $("modeHard").textContent = T[lang].hard;
+  $("undo").textContent = T[lang].undo;
+  $("modeEasy").classList.toggle("on", level === "easy");
+  $("modeMed").classList.toggle("on", level === "med");
+  $("modeHard").classList.toggle("on", level === "hard");
+  $("undo").disabled = !history.length || turn !== "w";
   $("foot").textContent = T[lang].foot;
   if(!gameOver) $("status").textContent = statusText();
   render();
@@ -343,6 +420,24 @@ $("mute").addEventListener("click", () => {
   localStorage.setItem("catur-muted-v2", muted ? "1" : "0");
   $("mute").textContent = muted ? "🔇" : "🔊";
   if(!muted){ audio(); sfx.start(); }
+});
+function setLevel(lv){
+  level = lv;
+  localStorage.setItem("catur-level", lv);
+  audio(); sfx.select(); applyLang();
+}
+$("modeEasy").addEventListener("click", () => setLevel("easy"));
+$("modeMed").addEventListener("click", () => setLevel("med"));
+$("modeHard").addEventListener("click", () => setLevel("hard"));
+$("undo").addEventListener("click", () => {
+  if(!history.length || turn !== "w") return;
+  const snap = JSON.parse(history.pop());
+  board = snap.board; castling = snap.castling;
+  enPassant = snap.enPassant; capturedList = snap.capturedList;
+  turn = "w"; gameOver = false; selected = null; legalCache = [];
+  audio(); sfx.move();
+  $("status").textContent = statusText();
+  render();
 });
 startPos();
 applyLang();

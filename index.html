@@ -54,7 +54,7 @@ const T = {
       draw:"Draw — no legal moves", captured:"Captured pieces: "}
 };
 let lang = localStorage.getItem("catur-lang") || "id";
-let muted = localStorage.getItem("catur-muted") === "1";
+let muted = localStorage.getItem("catur-muted-v2") === "1";
 const $ = id => document.getElementById(id);
 
 // --- Suara WebAudio (tanpa file eksternal) ---
@@ -78,13 +78,13 @@ function tone(freq, dur, type, vol, slideTo, delay){
   o.start(t0); o.stop(t0 + dur + 0.02);
 }
 const sfx = {
-  select(){ tone(660, 0.07, "sine", 0.07); },
-  move(){ tone(240, 0.10, "triangle", 0.14, 180); },
-  capture(){ tone(520, 0.10, "square", 0.10, 260); tone(180, 0.16, "triangle", 0.14, 120, 0.05); },
-  check(){ tone(880, 0.14, "triangle", 0.14); tone(880, 0.14, "triangle", 0.14, null, 0.17); },
+  select(){ tone(660, 0.10, "square", 0.16); },
+  move(){ tone(320, 0.14, "square", 0.22, 200); },
+  capture(){ tone(620, 0.12, "square", 0.22, 300); tone(200, 0.20, "square", 0.22, 110, 0.05); },
+  check(){ tone(880, 0.16, "square", 0.22); tone(880, 0.16, "square", 0.22, null, 0.19); },
   end(win){ (win ? [523,659,784,1046] : [392,330,262,196])
-              .forEach((f,i) => tone(f, 0.24, "triangle", 0.13, null, i*0.15)); },
-  start(){ tone(440, 0.10, "triangle", 0.10); tone(660, 0.12, "triangle", 0.10, null, 0.09); }
+              .forEach((f,i) => tone(f, 0.26, "square", 0.20, null, i*0.16)); },
+  start(){ tone(440, 0.12, "square", 0.20); tone(660, 0.14, "square", 0.20, null, 0.10); }
 };
 
 const GLYPH = {w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},
@@ -340,7 +340,7 @@ $("lang").addEventListener("click", () => {
 });
 $("mute").addEventListener("click", () => {
   muted = !muted;
-  localStorage.setItem("catur-muted", muted ? "1" : "0");
+  localStorage.setItem("catur-muted-v2", muted ? "1" : "0");
   $("mute").textContent = muted ? "🔇" : "🔊";
   if(!muted){ audio(); sfx.start(); }
 });
